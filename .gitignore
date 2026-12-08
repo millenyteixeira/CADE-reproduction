@@ -131,3 +131,8 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
+
+# meus backups locais
+models_do_repo/
+reports_do_repo/
+repo_fig/
