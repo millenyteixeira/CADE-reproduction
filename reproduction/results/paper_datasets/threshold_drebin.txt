@@ -1,0 +1,29 @@
+(A) Threshold sweep - drebin, 8 experiments
+    "extra" columns are compared with the paper threshold 3.5
+threshold   caught   missed   false alarms   extra caught   extra false alarms
+      0.1     3317        0           4510             +0                +1431
+      0.2     3317        0           4435             +0                +1356
+      0.3     3317        0           4304             +0                +1225
+      0.4     3317        0           4065             +0                 +986
+      0.5     3317        0           3884             +0                 +805
+        1     3317        0           3720             +0                 +641
+        2     3317        0           3321             +0                 +242
+        3     3317        0           3100             +0                  +21
+      3.5     3317        0           3079             +0                   +0
+        5     3316        1           2972             -1                 -107
+       10     3312        5           2729             -5                 -350
+       20     3286       31           2195            -31                 -884
+       50     3239       78           1105            -78                -1974
+       75     3162      155            991           -155                -2088
+      100     2943      374            763           -374                -2316
+      150     1985     1332            530          -1332                -2549
+
+(B) Drift samples missed at threshold 3.5
+drebin_new_0: 0 missed out of 925
+drebin_new_1: 0 missed out of 667
+drebin_new_2: 0 missed out of 625
+drebin_new_3: 0 missed out of 339
+drebin_new_4: 0 missed out of 330
+drebin_new_5: 0 missed out of 152
+drebin_new_6: 0 missed out of 147
+drebin_new_7: 0 missed out of 132

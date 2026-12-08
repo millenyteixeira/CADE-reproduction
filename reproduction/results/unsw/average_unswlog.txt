@@ -1,0 +1,17 @@
+family Analysis: precision: 50.0%, recall: 0.1%, f1: 0.2%, inspect: 4
+family Backdoor: precision: 17.97%, recall: 5.0%, f1: 7.82%, inspect: 523
+family DoS: precision: 72.63%, recall: 3.7599999999999993%, f1: 7.16%, inspect: 285
+family Exploits: precision: 87.79%, recall: 2.75%, f1: 5.34%, inspect: 860
+family Fuzzers: precision: 98.47%, recall: 4.3%, f1: 8.25%, inspect: 916
+family Generic: precision: 0.0%, recall: 0.0%, f1: 0.0%, inspect: 0
+family Reconnaissance: precision: 12.990000000000002%, recall: 0.1%, f1: 0.2%, inspect: 77
+family Shellcode: precision: 17.39%, recall: 2.2%, f1: 3.9%, inspect: 184
+family Worms: precision: 5.56%, recall: 0.58%, f1: 1.06%, inspect: 18
+============================================
+avg +/- std (final result in Table 3): 
+precision: 40.31% +/- 0.36
+recall: 2.09% +/- 0.02
+f1: 3.77% +/- 0.03
+inspect_cnt: 318.56 +/- 343.23
+normalized inspect_cnt: 0.07 +/- 0.08
+============================================

@@ -1,0 +1,16 @@
+family 0: precision: 82.96%, recall: 100.0%, f1: 90.69%, inspect: 1115
+family 1: precision: 98.96%, recall: 85.91%, f1: 91.97%, inspect: 579
+family 2: precision: 99.16%, recall: 93.92%, f1: 96.47%, inspect: 592
+family 3: precision: 99.09%, recall: 96.46%, f1: 97.76%, inspect: 330
+family 4: precision: 99.69%, recall: 97.58%, f1: 98.62%, inspect: 323
+family 5: precision: 98.06%, recall: 100.0%, f1: 99.02%, inspect: 155
+family 6: precision: 93.63%, recall: 100.0%, f1: 96.71%, inspect: 157
+family 7: precision: 99.21%, recall: 94.7%, f1: 96.9%, inspect: 126
+============================================
+avg +/- std (final result in Table 3): 
+precision: 96.34% +/- 0.05
+recall: 96.07% +/- 0.04
+f1: 96.02% +/- 0.03
+inspect_cnt: 422.12 +/- 312.49
+normalized inspect_cnt: 1.00 +/- 0.09
+============================================

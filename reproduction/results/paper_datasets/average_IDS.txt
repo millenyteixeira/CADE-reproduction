@@ -1,0 +1,11 @@
+family SSH: precision: 95.42%, recall: 80.26%, f1: 87.19%, inspect: 9868
+family Hulk: precision: 99.99%, recall: 100.0%, f1: 99.99%, inspect: 43492
+family Infilteration: precision: 99.91%, recall: 100.0%, f1: 99.96%, inspect: 9246
+============================================
+avg +/- std (final result in Table 3): 
+precision: 98.44% +/- 0.02
+recall: 93.42% +/- 0.09
+f1: 95.71% +/- 0.06
+inspect_cnt: 20868.67 +/- 15999.13
+normalized inspect_cnt: 0.95 +/- 0.08
+============================================

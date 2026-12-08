@@ -1,0 +1,57 @@
+(A) Threshold sweep - unswclean, 9 experiments
+    "extra" columns are compared with the paper threshold 3.5
+threshold   caught   missed   false alarms   extra caught   extra false alarms
+      0.1    51489    14442          37473         +44396               +35704
+      0.2    43343    22588          28858         +36250               +27089
+      0.3    37582    28349          23151         +30489               +21382
+      0.4    32841    33090          19126         +25748               +17357
+      0.5    28761    37170          16012         +21668               +14243
+        1    16941    48990           7165          +9848                +5396
+        2    10728    55203           3035          +3635                +1266
+        3     7905    58026           2054           +812                 +285
+      3.5     7093    58838           1769             +0                   +0
+        5     4677    61254           1130          -2416                 -639
+       10      363    65568            305          -6730                -1464
+       20      158    65773            158          -6935                -1611
+       50       46    65885             40          -7047                -1729
+       75       31    65900             14          -7062                -1755
+      100       24    65907              6          -7069                -1763
+      150        0    65931              0          -7093                -1769
+
+(B) Drift samples missed at threshold 3.5
+bluehex_unswclean_Analysis: 449 missed out of 450
+    closest to family 2: 445 samples
+    closest to family 8: 3 samples
+    closest to family 0: 1 samples
+bluehex_unswclean_Backdoor: 314 missed out of 350
+    closest to family 7: 193 samples
+    closest to family 6: 114 samples
+    closest to family 2: 6 samples
+bluehex_unswclean_DoS: 3007 missed out of 3624
+    closest to family 5: 2061 samples
+    closest to family 7: 882 samples
+    closest to family 2: 45 samples
+bluehex_unswclean_Exploits: 24085 missed out of 25451
+    closest to family 5: 16403 samples
+    closest to family 4: 3415 samples
+    closest to family 2: 1937 samples
+bluehex_unswclean_Fuzzers: 17463 missed out of 18749
+    closest to family 5: 5760 samples
+    closest to family 8: 2739 samples
+    closest to family 6: 1991 samples
+bluehex_unswclean_Generic: 3803 missed out of 7283
+    closest to family 3: 1113 samples
+    closest to family 6: 982 samples
+    closest to family 5: 738 samples
+bluehex_unswclean_Reconnaissance: 8207 missed out of 8419
+    closest to family 7: 5359 samples
+    closest to family 5: 1879 samples
+    closest to family 3: 965 samples
+bluehex_unswclean_Shellcode: 1445 missed out of 1446
+    closest to family 3: 1443 samples
+    closest to family 5: 1 samples
+    closest to family 0: 1 samples
+bluehex_unswclean_Worms: 65 missed out of 159
+    closest to family 6: 39 samples
+    closest to family 8: 25 samples
+    closest to family 2: 1 samples

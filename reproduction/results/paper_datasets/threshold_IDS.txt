@@ -1,0 +1,25 @@
+(A) Threshold sweep - IDS, 3 experiments
+    "extra" columns are compared with the paper threshold 3.5
+threshold   caught   missed   false alarms   extra caught   extra false alarms
+      0.1    64457        0          56453          +2314               +50429
+      0.2    64457        0          53771          +2314               +47747
+      0.3    64457        0          51709          +2314               +45685
+      0.4    64457        0          48063          +2314               +42039
+      0.5    64457        0          44713          +2314               +38689
+        1    64457        0          36030          +2314               +30006
+        2    64286      171          18836          +2143               +12812
+        3    62143     2314           7445             +0                +1421
+      3.5    62143     2314           6024             +0                   +0
+        5    62143     2314           3982             +0                -2042
+       10    62142     2315           1807             -1                -4217
+       20    62142     2315            852             -1                -5172
+       50    52725    11732            470          -9418                -5554
+       75    52725    11732            261          -9418                -5763
+      100    52725    11732            245          -9418                -5779
+      150    52725    11732            233          -9418                -5791
+
+(B) Drift samples missed at threshold 3.5
+IDS_new_SSH: 2314 missed out of 11732
+    closest to family 0: 2314 samples
+IDS_new_Hulk: 0 missed out of 43487
+IDS_new_Infilteration: 0 missed out of 9238

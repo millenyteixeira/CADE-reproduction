@@ -1,0 +1,34 @@
+(A) Threshold sweep - unswfew, 4 experiments
+    "extra" columns are compared with the paper threshold 3.5
+threshold   caught   missed   false alarms   extra caught   extra false alarms
+      0.1     4747      792          17704          +4690               +17340
+      0.2     4145     1394          14216          +4088               +13852
+      0.3     3792     1747          12072          +3735               +11708
+      0.4     3536     2003          10572          +3479               +10208
+      0.5     3251     2288           9432          +3194                +9068
+        1     1561     3978           4208          +1504                +3844
+        2      248     5291           1084           +191                 +720
+        3      121     5418            548            +64                 +184
+      3.5       57     5482            364             +0                   +0
+        5       29     5510            212            -28                 -152
+       10       11     5528            104            -46                 -260
+       20        0     5539              4            -57                 -360
+       50        0     5539              0            -57                 -364
+       75        0     5539              0            -57                 -364
+      100        0     5539              0            -57                 -364
+      150        0     5539              0            -57                 -364
+
+(B) Drift samples missed at threshold 3.5
+bluehex_unswfew_Analysis: 1991 missed out of 2032
+    closest to family 2: 1937 samples
+    closest to family 4: 39 samples
+    closest to family 5: 13 samples
+bluehex_unswfew_Backdoor: 1867 missed out of 1880
+    closest to family 2: 1610 samples
+    closest to family 3: 201 samples
+    closest to family 4: 45 samples
+bluehex_unswfew_Shellcode: 1455 missed out of 1456
+    closest to family 3: 1455 samples
+bluehex_unswfew_Worms: 169 missed out of 171
+    closest to family 2: 144 samples
+    closest to family 3: 25 samples

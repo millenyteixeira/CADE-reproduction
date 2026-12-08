@@ -1,210 +1,139 @@
 """
 threshold_analysis.py
-~~~~~~~~~~~~~~~~~~~~~
-Responde as duas perguntas do professor usando SÓ arquivos que já existem
-(nenhum retreino necessário):
 
-  (A) Varredura de threshold: ao baixar/subir o T_MAD, quantos casos de drift
-      a mais você captura e quantos alarmes falsos extras isso custa?
+Analyses CADE's drift detector from the per-sample reports it already writes,
+so nothing has to be retrained.
 
-  (B) Casos perdidos: quais amostras de drift passam despercebidas no threshold
-      padrão, e o que elas têm em comum (de qual família conhecida elas ficam
-      mais próximas no espaço latente)?
+(A) Threshold sweep
+    For several values of the MAD threshold, count how many drift samples are
+    caught and how many false alarms that costs.
 
-Lê: reports/<dataset>/intermediate/mlp_combined_classify_detect_results_m<margin>_lambda<lambda>.csv
-Colunas: sample_idx,real_label,pred_label,closest_label,is_drift,pred_prob,min_distance,min_anomaly_score
+(B) Missed cases
+    List the drift samples that are NOT caught at a given threshold, and show
+    which known family they are closest to in the latent space.
 
-Uso (na raiz do repo CADE):
+Input file (one per experiment, written by main.py):
+    reports/<experiment>/intermediate/mlp_combined_classify_detect_results_m10.0_lambda0.1.csv
+Its columns are:
+    sample_idx, real_label, pred_label, closest_label,
+    is_drift, pred_prob, min_distance, min_anomaly_score
+
+Usage:
     python threshold_analysis.py drebin
     python threshold_analysis.py IDS
-    python threshold_analysis.py drebin --baseline 3.5 --csv saida.csv
+    python threshold_analysis.py unsw
+    python threshold_analysis.py drebin 75    # 75 is the threshold used in part (B)
 """
-import argparse
+import glob
 import os
 import sys
-from collections import Counter, defaultdict
+from collections import Counter
 
-import numpy as np
+# Threshold values tested in the sweep.
+THRESHOLDS = [0.1, 0.2, 0.3, 0.4, 0.5, 1, 2, 3, 3.5, 5, 10, 20, 50, 75, 100, 150]
+# The threshold used in the paper, used as the reference point.
+PAPER_THRESHOLD = 3.5
 
-IDS_NAMES = {1: 'SSH', 2: 'Hulk', 3: 'Infilteration'}
-DREBIN_NAMES = {0: 'FakeInstaller', 1: 'DroidKungFu', 2: 'Plankton', 3: 'GingerMaster',
-                4: 'BaseBridge', 5: 'Iconosys', 6: 'Kmin', 7: 'FakeDoc'}
+# For each dataset: the experiment folders, and the label CADE gives the new family.
+# For UNSW, every folder created by make_unsw_dataset.py is picked up
+# (one per attack type held out); the new family is label 6.
+EXPERIMENTS = {
+    'drebin': ([f'drebin_new_{i}' for i in range(8)], 7),
+    'IDS': (['IDS_new_SSH', 'IDS_new_Hulk', 'IDS_new_Infilteration'], 3),
+    'unsw': (sorted(os.path.basename(p) for p in glob.glob('reports/bluehex_unsw_*')), 9),
+    'unswlog': (sorted(os.path.basename(p) for p in glob.glob('reports/bluehex_unswlog_*')), 9),
+    'unswfew': (sorted(os.path.basename(p) for p in glob.glob('reports/bluehex_unswfew_*')), 6),
+    'unswclean': (sorted(os.path.basename(p) for p in glob.glob('reports/bluehex_unswclean_*')), 9),
+}
 
-DEFAULT_THRESHOLDS = [1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 5.0, 6.0, 8.0, 10.0, 15.0, 20.0, 30.0]
+REPORT = 'intermediate/mlp_combined_classify_detect_results_m10.0_lambda0.1.csv'
 
 
-def fmt(x):
-    return f'{x:g}' if x != int(x) else f'{int(x)}.0'
+def read_samples(path):
+    """Read one experiment's report.
 
-
-def load_family(path):
-    """Retorna lista de (real_label, closest_label, min_dis, min_score)."""
-    rows = []
+    Returns one tuple per test sample: (real_label, closest_family, anomaly_score).
+    """
+    samples = []
     with open(path) as f:
-        next(f)  # cabecalho
+        next(f)  # skip the header line
         for line in f:
-            parts = line.strip().split(',')
-            if len(parts) != 8:
-                continue
-            _, real, _, closest, _, _, min_dis, min_score = parts
-            rows.append((int(real), int(closest), float(min_dis), float(min_score)))
-    return rows
+            column = line.strip().split(',')
+            real_label = int(column[1])
+            closest_family = int(column[3])
+            anomaly_score = float(column[7])
+            samples.append((real_label, closest_family, anomaly_score))
+    return samples
 
 
-def metrics_at(rows, newfam, T):
-    """TP/FP/FN e metricas com a regra: flagrada se min_score > T."""
-    TP = FP = FN = 0
-    for real, _, _, score in rows:
-        flagged = score > T
-        is_drift = (real == newfam)
+def count(samples, new_family, threshold):
+    """Count true positives, false positives and false negatives.
+
+    A sample is flagged as drift when its anomaly score is above the threshold.
+    A sample really is drift when its real label is the new family.
+    """
+    true_positives = false_positives = false_negatives = 0
+    for real_label, _, score in samples:
+        flagged = score > threshold
+        is_drift = real_label == new_family
         if flagged and is_drift:
-            TP += 1
+            true_positives += 1
         elif flagged and not is_drift:
-            FP += 1
-        elif (not flagged) and is_drift:
-            FN += 1
-    prec = TP / (TP + FP) if (TP + FP) else 0.0
-    rec = TP / (TP + FN) if (TP + FN) else 0.0
-    f1 = 2 * prec * rec / (prec + rec) if (prec + rec) else 0.0
-    return TP, FP, FN, prec, rec, f1
+            false_positives += 1
+        elif is_drift:  # drift, but not flagged
+            false_negatives += 1
+    return true_positives, false_positives, false_negatives
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('dataset', choices=['drebin', 'IDS'])
-    ap.add_argument('--margin', type=float, default=10.0)
-    ap.add_argument('--lambda', dest='lam', type=float, default=0.1)
-    ap.add_argument('--baseline', type=float, default=3.5, help='threshold de referencia do paper')
-    ap.add_argument('--reports', default='reports')
-    ap.add_argument('--classifier', default='mlp')
-    ap.add_argument('--thresholds', default=None, help='lista separada por virgula')
-    ap.add_argument('--csv', default=None, help='salva a varredura agregada em CSV')
-    ap.add_argument('--per-family', action='store_true', help='mostra a varredura familia a familia')
-    args = ap.parse_args()
+dataset = sys.argv[1]
+baseline = float(sys.argv[2]) if len(sys.argv) > 2 else 3.5
+experiments, new_family = EXPERIMENTS[dataset]
 
-    Ts = ([float(t) for t in args.thresholds.split(',')] if args.thresholds
-          else DEFAULT_THRESHOLDS)
-
-    if args.dataset == 'drebin':
-        items = [(f'drebin_new_{i}', DREBIN_NAMES[i]) for i in range(8)]
-        newfam = 7   # o codigo remapeia toda familia nova para 7
+# Load every experiment of this dataset.
+data = {}
+for name in experiments:
+    path = os.path.join('reports', name, REPORT)
+    if os.path.exists(path):
+        data[name] = read_samples(path)
     else:
-        items = [(f'IDS_new_{IDS_NAMES[i]}', IDS_NAMES[i]) for i in range(1, 4)]
-        newfam = 3
+        print(f'warning: no report for {name}, skipping it')
 
-    fname = (f'{args.classifier}_combined_classify_detect_results_'
-             f'm{fmt(args.margin)}_lambda{args.lam:g}.csv')
-
-    data = {}
-    for ds, label in items:
-        path = os.path.join(args.reports, ds, 'intermediate', fname)
-        if not os.path.exists(path):
-            print(f'[aviso] ausente: {path}')
-            continue
-        data[label] = load_family(path)
-
-    if not data:
-        print('Nenhum relatorio encontrado. Rode o main.py/run_*.sh antes.')
-        sys.exit(1)
-
-    # ---------- (A) varredura de threshold, agregada ----------
-    print('=' * 78)
-    print(f'(A) VARREDURA DE THRESHOLD — {args.dataset}  '
-          f'(margin={args.margin}, lambda={args.lam})')
-    print(f'    {len(data)} familias agregadas (micro-media: soma de TP/FP/FN)')
-    print('=' * 78)
-    print(f'{"T_MAD":>7}{"capturados":>12}{"perdidos":>10}{"falso alarme":>14}'
-          f'{"precisao":>10}{"recall":>9}{"F1":>8}')
-    print('-' * 78)
-
-    agg = {}
-    for T in Ts:
-        TP = FP = FN = 0
-        for label, rows in data.items():
-            a, b, c, _, _, _ = metrics_at(rows, newfam, T)
-            TP += a; FP += b; FN += c
-        prec = TP / (TP + FP) if (TP + FP) else 0.0
-        rec = TP / (TP + FN) if (TP + FN) else 0.0
-        f1 = 2 * prec * rec / (prec + rec) if (prec + rec) else 0.0
-        agg[T] = (TP, FP, FN, prec, rec, f1)
-        mark = '  <-- paper' if abs(T - args.baseline) < 1e-9 else ''
-        print(f'{T:>7.1f}{TP:>12}{FN:>10}{FP:>14}{prec*100:>9.1f}%{rec*100:>8.1f}%'
-              f'{f1*100:>7.1f}%{mark}')
-
-    # ---------- deltas em relacao ao baseline ----------
-    if args.baseline in agg:
-        bTP, bFP, bFN, _, _, bF1 = agg[args.baseline]
-        print()
-        print(f'Custo-beneficio de mudar o threshold (referencia T={args.baseline}):')
-        print(f'{"T_MAD":>7}{"drift a mais":>14}{"alarmes a mais":>17}'
-              f'{"alarmes por drift extra":>26}')
-        print('-' * 78)
-        for T in Ts:
-            if T == args.baseline:
-                continue
-            TP, FP, FN, _, _, f1 = agg[T]
-            dTP, dFP = TP - bTP, FP - bFP
-            ratio = (dFP / dTP) if dTP > 0 else float('nan')
-            ratio_s = f'{ratio:.1f}' if dTP > 0 else '-'
-            print(f'{T:>7.1f}{dTP:>+14}{dFP:>+17}{ratio_s:>26}')
-        print()
-        print('Leitura: "alarmes por drift extra" = quantos falsos positivos voce')
-        print('aceita para cada amostra de drift adicional capturada. Quanto menor,')
-        print('melhor o negocio.')
-
-    # ---------- (A2) por familia ----------
-    if args.per_family:
-        for label, rows in data.items():
-            print()
-            print(f'--- {label} ---')
-            print(f'{"T_MAD":>7}{"TP":>7}{"FN":>7}{"FP":>8}{"prec":>8}{"rec":>8}{"F1":>8}')
-            for T in Ts:
-                TP, FP, FN, p, r, f1 = metrics_at(rows, newfam, T)
-                print(f'{T:>7.1f}{TP:>7}{FN:>7}{FP:>8}{p*100:>7.1f}%{r*100:>7.1f}%{f1*100:>7.1f}%')
-
-    # ---------- (B) casos perdidos no baseline ----------
-    print()
-    print('=' * 78)
-    print(f'(B) CASOS PERDIDOS no threshold padrao T={args.baseline}')
-    print('    (amostras de drift que NAO foram flagradas)')
-    print('=' * 78)
-    print(f'{"familia":<18}{"drift total":>12}{"perdidos":>10}{"% perdido":>11}'
-          f'{"score mediano (perdidos)":>26}')
-    print('-' * 78)
-
-    missed_closest = defaultdict(Counter)
-    for label, rows in data.items():
-        drift = [(c, d, s) for real, c, d, s in rows if real == newfam]
-        missed = [(c, d, s) for c, d, s in drift if s <= args.baseline]
-        if not drift:
-            continue
-        med = np.median([s for _, _, s in missed]) if missed else float('nan')
-        pct = 100 * len(missed) / len(drift)
-        print(f'{label:<18}{len(drift):>12}{len(missed):>10}{pct:>10.1f}%{med:>26.2f}')
-        for c, _, _ in missed:
-            missed_closest[label][c] += 1
-
-    print()
-    print('De qual familia CONHECIDA as amostras perdidas ficam mais proximas:')
-    print('(se concentrar numa familia so, essa e a explicacao do erro)')
-    print('-' * 78)
-    for label, cnt in missed_closest.items():
-        if not cnt:
-            continue
-        total = sum(cnt.values())
-        top = ', '.join(f'classe {k}: {v} ({100*v/total:.0f}%)'
-                        for k, v in cnt.most_common(3))
-        print(f'  {label:<18} {top}')
-
-    # ---------- CSV ----------
-    if args.csv:
-        with open(args.csv, 'w') as f:
-            f.write('threshold,TP,FP,FN,precision,recall,f1\n')
-            for T in Ts:
-                TP, FP, FN, p, r, f1 = agg[T]
-                f.write(f'{T},{TP},{FP},{FN},{p:.6f},{r:.6f},{f1:.6f}\n')
-        print(f'\nVarredura salva em {args.csv} (pronta para plotar).')
+# ---------------------------------------------------------------- (A) sweep
+def totals(threshold):
+    """Add up the counts over every experiment of the dataset."""
+    caught = false_alarms = missed = 0
+    for samples in data.values():
+        tp, fp, fn = count(samples, new_family, threshold)
+        caught += tp
+        false_alarms += fp
+        missed += fn
+    return caught, false_alarms, missed
 
 
-if __name__ == '__main__':
-    main()
+# Reference point: the threshold used in the paper.
+ref_caught, ref_alarms, _ = totals(PAPER_THRESHOLD)
+
+print(f'(A) Threshold sweep - {dataset}, {len(data)} experiments')
+print(f'    "extra" columns are compared with the paper threshold {PAPER_THRESHOLD}')
+print('threshold   caught   missed   false alarms   extra caught   extra false alarms')
+
+for threshold in THRESHOLDS:
+    caught, false_alarms, missed = totals(threshold)
+    print(f'{threshold:>9}   {caught:>6}   {missed:>6}   {false_alarms:>12}'
+          f'   {caught - ref_caught:>+12}   {false_alarms - ref_alarms:>+18}')
+
+# --------------------------------------------------------- (B) missed cases
+print()
+print(f'(B) Drift samples missed at threshold {baseline}')
+
+for name, samples in data.items():
+    # Keep only the samples that really belong to the new family.
+    drift = [(closest, score) for real, closest, score in samples if real == new_family]
+    # Of those, the ones whose score was too low to be flagged.
+    missed = [closest for closest, score in drift if score <= baseline]
+
+    print(f'{name}: {len(missed)} missed out of {len(drift)}')
+    if missed:
+        # Which known family do the missed samples look like?
+        for family, how_many in Counter(missed).most_common(3):
+            print(f'    closest to family {family}: {how_many} samples')
