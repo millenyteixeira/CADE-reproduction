@@ -1,0 +1,15 @@
+family_idx,precision,recall,f1,insepct_cnt,normalized_inspect_cnt
+Fuzzers,0.9312,0.0686,0.1278,1381.00,0.07
+Generic,0.9903,0.4778,0.6446,3514.00,0.48
+Worms,0.1476,0.5849,0.2357,630.00,3.96
+============================================
+avg +/- std (final result in Table 3): 
+precision: 68.97% +/- 0.38
+recall: 37.71% +/- 0.22
+f1: 33.60% +/- 0.22 
+inspect_cnt: 1841.67 +/- 1221.62
+normalized inspect_cnt: 1.51 +/- 1.74
+============================================
+family Fuzzers:	 families detected as drifting: Counter({'9': 1286, '0': 28, '1': 28, '3': 27, '2': 5, '5': 4, '4': 2, '7': 1})
+family Generic:	 families detected as drifting: Counter({'9': 3480, '1': 11, '3': 11, '0': 9, '2': 3})
+family Worms:	 families detected as drifting: Counter({'5': 204, '2': 146, '4': 100, '9': 93, '3': 36, '0': 21, '1': 20, '7': 10})

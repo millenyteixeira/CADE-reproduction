@@ -23,6 +23,9 @@ Usage:
     python threshold_analysis.py IDS
     python threshold_analysis.py unsw
     python threshold_analysis.py drebin 75    # 75 is the threshold used in part (B)
+
+[ADDED] Results of the m/lambda grid (reports_grid/), e.g. m=5, lambda=0.1:
+    python threshold_analysis.py unswclean 3.5 5 0.1 reports_grid
 """
 import glob
 import os
@@ -46,7 +49,21 @@ EXPERIMENTS = {
     'unswclean': (sorted(os.path.basename(p) for p in glob.glob('reports/bluehex_unswclean_*')), 9),
 }
 
-REPORT = 'intermediate/mlp_combined_classify_detect_results_m10.0_lambda0.1.csv'
+# [ADDED] optional m, lambda and results folder (default: the paper setting in reports/)
+MARGIN = float(sys.argv[3]) if len(sys.argv) > 5 else 10.0
+CAE_LAMBDA = float(sys.argv[4]) if len(sys.argv) > 5 else 0.1
+FOLDER = sys.argv[5].rstrip('/') if len(sys.argv) > 5 else 'reports'
+
+REPORT = f'intermediate/mlp_combined_classify_detect_results_m{MARGIN}_lambda{CAE_LAMBDA}.csv'  # [CHANGED]
+
+
+def find_report(name):  # [ADDED]
+    """Path of one experiment's report. In the grid folder the same experiment
+    sits in several subfolders, so take the first copy found."""
+    if FOLDER == 'reports':
+        return os.path.join('reports', name, REPORT)
+    found = sorted(glob.glob(os.path.join(FOLDER, '*', name, REPORT)))
+    return found[0] if found else ''
 
 
 def read_samples(path):
@@ -88,11 +105,13 @@ def count(samples, new_family, threshold):
 dataset = sys.argv[1]
 baseline = float(sys.argv[2]) if len(sys.argv) > 2 else 3.5
 experiments, new_family = EXPERIMENTS[dataset]
+if FOLDER != 'reports':  # [ADDED] only the families that were run in the grid
+    experiments = sorted({os.path.basename(p) for p in glob.glob(f'{FOLDER}/*/bluehex_{dataset}_*')})
 
 # Load every experiment of this dataset.
 data = {}
 for name in experiments:
-    path = os.path.join('reports', name, REPORT)
+    path = find_report(name)  # [CHANGED]
     if os.path.exists(path):
         data[name] = read_samples(path)
     else:
@@ -113,14 +132,19 @@ def totals(threshold):
 # Reference point: the threshold used in the paper.
 ref_caught, ref_alarms, _ = totals(PAPER_THRESHOLD)
 
-print(f'(A) Threshold sweep - {dataset}, {len(data)} experiments')
+print(f'(A) Threshold sweep - {dataset}, {len(data)} experiments, m={MARGIN}, lambda={CAE_LAMBDA}')  # [CHANGED]
 print(f'    "extra" columns are compared with the paper threshold {PAPER_THRESHOLD}')
-print('threshold   caught   missed   false alarms   extra caught   extra false alarms')
+print('    F1 = 2*caught / (2*caught + false alarms + missed), all experiments together')  # [ADDED]
+all_drift = sum(1 for samples in data.values() for real, _, _ in samples if real == new_family)  # [ADDED]
+all_known = sum(len(samples) for samples in data.values()) - all_drift  # [ADDED]
+print(f'    flag-everything baseline F1: {2 * all_drift / (2 * all_drift + all_known):.3f}')  # [ADDED]
+print('threshold   caught   missed   false alarms   extra caught   extra false alarms      F1')  # [CHANGED]
 
 for threshold in THRESHOLDS:
     caught, false_alarms, missed = totals(threshold)
     print(f'{threshold:>9}   {caught:>6}   {missed:>6}   {false_alarms:>12}'
-          f'   {caught - ref_caught:>+12}   {false_alarms - ref_alarms:>+18}')
+          f'   {caught - ref_caught:>+12}   {false_alarms - ref_alarms:>+18}'
+          f'   {2 * caught / (2 * caught + false_alarms + missed) if caught else 0:>5.3f}')  # [ADDED] F1
 
 # --------------------------------------------------------- (B) missed cases
 print()

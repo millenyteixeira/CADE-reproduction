@@ -9,11 +9,13 @@ from collections import Counter
 import cade.data as data
 
 
-def main(dataset, use_pure_ae, families_cnt, last_label, margin, mad, cae_lambda):
+def main(dataset, use_pure_ae, families_cnt, last_label, margin, mad, cae_lambda, folder=None):
     if use_pure_ae == 0:
         REPORT_FOLDER = 'reports'
     else:
         REPORT_FOLDER = 'pure_ae_reports'
+    if folder:  # [ADDED] results of the m/lambda grid live in another folder
+        REPORT_FOLDER = folder.rstrip('/')
 
     if dataset == 'drebin':
         families = range(families_cnt)
@@ -116,9 +118,11 @@ def main(dataset, use_pure_ae, families_cnt, last_label, margin, mad, cae_lambda
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in [3, 6]:  # [CHANGED] 3 extra optional arguments for the m/lambda grid
         print(f'usage: "python -u average_all_detection_results.py drebin 0", ' +
-               'where 0 for CADE, 1 for vanilla autoencoder. You may also specify to use drebin or IDS.')
+               'where 0 for CADE, 1 for vanilla autoencoder. You may also specify to use drebin or IDS.\n' +
+               'grid: "python -u average_all_detection_results.py unswclean 0 5 0.1 reports_grid/m5_lambda0.1" ' +
+               '(margin, lambda, results folder)')
         sys.exit(-1)
 
     dataset = sys.argv[1]
@@ -147,5 +151,10 @@ if __name__ == "__main__":
 
     margin = 10.0
     cae_lambda = 0.1
+    folder = None
+    if len(sys.argv) == 6:  # [ADDED]
+        margin = float(sys.argv[3])
+        cae_lambda = float(sys.argv[4])
+        folder = sys.argv[5]
 
-    main(dataset, use_pure_ae, families_cnt, last_label, margin, mad, cae_lambda)
+    main(dataset, use_pure_ae, families_cnt, last_label, margin, mad, cae_lambda, folder)

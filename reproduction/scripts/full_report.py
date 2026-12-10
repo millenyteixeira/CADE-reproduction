@@ -22,14 +22,23 @@ Definitions (drift = the held-out new family):
 Usage (from the repository root):
     python reproduction/scripts/full_report.py
 Output: printed table + reproduction/results/full_report.csv
+
+[ADDED] Grid over m and lambda: pass the folder with the grid results,
+    python reproduction/scripts/full_report.py reports_grid
+It reads every m/lambda file found under that folder (each one once) and
+saves reproduction/results/full_report_<folder>.csv; the default run is unchanged.
 """
 import csv
 import glob
 import os
 import re
+import sys  # [ADDED]
 
 SAMPLES = 'intermediate/mlp_combined_classify_detect_results_m10.0_lambda0.1.csv'
 OUTPUT = 'reproduction/results/full_report.csv'
+GRID = sys.argv[1].rstrip('/') if len(sys.argv) > 1 else None  # [ADDED] optional grid folder
+if GRID:  # [ADDED]
+    OUTPUT = f'reproduction/results/full_report_{os.path.basename(GRID)}.csv'
 
 
 def new_family_label(experiment):
@@ -84,18 +93,35 @@ def metrics(tp, fp, drift, known):
 
 
 COUNTS = ['TP', 'FP', 'FN', 'TN', 'precision', 'recall', 'F1', 'FPR']
-header = (['method', 'experiment', 'threshold', 'drift', 'known', 'flag_all_F1', 'best_inspected']
+header = (['method', 'experiment', 'm', 'lambda', 'threshold', 'drift', 'known', 'flag_all_F1', 'best_inspected']
           + [f'best_{c}' for c in COUNTS] + [f'all_{c}' for c in COUNTS])
 table = []
 
-for folder, method in [('reports', 'CADE'), ('pure_ae_reports', 'vanilla AE')]:
-    pattern = f'{folder}/*/dist_mlp_one_by_one_check_pr_value_m10.0_mad*_lambda0.1.csv'
-    for path in sorted(glob.glob(pattern)):
+def result_files(folder):  # [ADDED]
+    """Result files to report: the paper setting (m=10, lambda=0.1) in a normal
+    reports folder, or every m/lambda in a grid folder (each file only once,
+    because the grid script copied some of them into several subfolders)."""
+    if not GRID:
+        return sorted(glob.glob(f'{folder}/*/dist_mlp_one_by_one_check_pr_value_m10.0_mad*_lambda0.1.csv'))
+    seen, paths = set(), []
+    for path in sorted(glob.glob(f'{folder}/**/dist_mlp_one_by_one_check_pr_value_*.csv', recursive=True)):
+        key = (os.path.basename(os.path.dirname(path)), os.path.basename(path))
+        if key not in seen:
+            seen.add(key)
+            paths.append(path)
+    return paths
+
+
+folders = [(GRID, 'CADE')] if GRID else [('reports', 'CADE'), ('pure_ae_reports', 'vanilla AE')]  # [ADDED]
+for folder, method in folders:  # [CHANGED]
+    for path in result_files(folder):  # [CHANGED]
         experiment = os.path.basename(os.path.dirname(path))
-        samples_path = os.path.join(folder, experiment, SAMPLES)
+        samples_path = os.path.join(os.path.dirname(path), SAMPLES)  # [CHANGED]
         if not os.path.exists(samples_path):
             continue
         threshold = re.search(r'_mad([\d.]+)_', path).group(1)
+        margin = re.search(r'_m([\d.]+)_mad', path).group(1)  # [ADDED]
+        cae_lambda = re.search(r'_lambda([\d.]+)\.csv', path).group(1)  # [ADDED]
 
         drift, known = count_test_set(samples_path, new_family_label(experiment))
         share = drift / (drift + known)
@@ -105,7 +131,7 @@ for folder, method in [('reports', 'CADE'), ('pure_ae_reports', 'vanilla AE')]:
         best_tp, best_fp = running[best_count - 1] if best_count else (0, 0)
         all_tp, all_fp = running[-1] if running else (0, 0)
 
-        table.append([method, experiment, threshold, drift, known, flag_all_f1, best_count]
+        table.append([method, experiment, margin, cae_lambda, threshold, drift, known, flag_all_f1, best_count]
                      + metrics(best_tp, best_fp, drift, known)
                      + metrics(all_tp, all_fp, drift, known))
 
@@ -116,12 +142,12 @@ with open(OUTPUT, 'w', newline='') as f:
     writer.writerows(table)
 
 # Short printed version: the best point (paper's metric) with its counts.
-print(f'{"method":<11}{"experiment":<34}{"T":>4}{"drift":>7}{"known":>7}'
+print(f'{"method":<11}{"experiment":<34}{"m":>5}{"lambda":>7}{"T":>4}{"drift":>7}{"known":>7}'
       f'{"TP":>7}{"FP":>7}{"FN":>7}{"TN":>7}{"prec%":>7}{"rec%":>7}{"F1%":>7}{"FPR%":>7}{"flagall":>8}')
 for row in table:
-    method, experiment, threshold, drift, known, flag_all, _ = row[:7]
-    tp, fp, fn, tn, p, r, f1, fpr = row[7:15]
-    print(f'{method:<11}{experiment:<34}{threshold:>4}{drift:>7}{known:>7}'
+    method, experiment, margin, cae_lambda, threshold, drift, known, flag_all, _ = row[:9]  # [CHANGED]
+    tp, fp, fn, tn, p, r, f1, fpr = row[9:17]  # [CHANGED]
+    print(f'{method:<11}{experiment:<34}{margin:>5}{cae_lambda:>7}{threshold:>4}{drift:>7}{known:>7}'
           f'{tp:>7}{fp:>7}{fn:>7}{tn:>7}{p:>7}{r:>7}{f1:>7}{fpr:>7}{flag_all:>8}')
 print()
 print(f'Saved {len(table)} rows to {OUTPUT} (with the "all flagged" counts too)')
