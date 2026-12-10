@@ -134,17 +134,12 @@ ref_caught, ref_alarms, _ = totals(PAPER_THRESHOLD)
 
 print(f'(A) Threshold sweep - {dataset}, {len(data)} experiments, m={MARGIN}, lambda={CAE_LAMBDA}')  # [CHANGED]
 print(f'    "extra" columns are compared with the paper threshold {PAPER_THRESHOLD}')
-print('    F1 = 2*caught / (2*caught + false alarms + missed), all experiments together')  # [ADDED]
-all_drift = sum(1 for samples in data.values() for real, _, _ in samples if real == new_family)  # [ADDED]
-all_known = sum(len(samples) for samples in data.values()) - all_drift  # [ADDED]
-print(f'    flag-everything baseline F1: {2 * all_drift / (2 * all_drift + all_known):.3f}')  # [ADDED]
-print('threshold   caught   missed   false alarms   extra caught   extra false alarms      F1')  # [CHANGED]
+print('threshold   caught   missed   false alarms   extra caught   extra false alarms')
 
 for threshold in THRESHOLDS:
     caught, false_alarms, missed = totals(threshold)
     print(f'{threshold:>9}   {caught:>6}   {missed:>6}   {false_alarms:>12}'
-          f'   {caught - ref_caught:>+12}   {false_alarms - ref_alarms:>+18}'
-          f'   {2 * caught / (2 * caught + false_alarms + missed) if caught else 0:>5.3f}')  # [ADDED] F1
+          f'   {caught - ref_caught:>+12}   {false_alarms - ref_alarms:>+18}')
 
 # --------------------------------------------------------- (B) missed cases
 print()
