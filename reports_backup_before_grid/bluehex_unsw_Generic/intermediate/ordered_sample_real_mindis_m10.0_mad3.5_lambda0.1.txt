@@ -1,1 +1,0 @@
-sample_idx,real_label,min_dis

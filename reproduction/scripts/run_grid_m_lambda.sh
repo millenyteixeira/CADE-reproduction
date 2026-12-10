@@ -10,7 +10,7 @@
 set -e
 
 # ---- 1. What to run ---------------------------------------------------------
-FAMILIES="Generic Fuzzers Worms"   # check the names with: ls data/bluehex_unswclean_*
+FAMILIES="Analysis Backdoor DoS Exploits Reconnaissance Shellcode"   # check the names with: ls data/bluehex_unswclean_*
 NEW_LABEL=9                        # unswclean uses label 9
 
 # m=10, lambda=0.1 is the run you already have, so it is not repeated here.

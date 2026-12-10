@@ -1,3 +1,0 @@
-random perturbed distance (n = 100)  avg: 5.740, std: 1.723
-================================================================================
-random success from drifting to in-dist: 0, total_try: 12600,                      ratio: 0.00%

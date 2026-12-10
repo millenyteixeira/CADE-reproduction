@@ -1,15 +1,27 @@
 family_idx,precision,recall,f1,insepct_cnt,normalized_inspect_cnt
+Analysis,0.9500,0.1267,0.2235,60.00,0.13
+Backdoor,0.0588,0.0343,0.0433,204.00,0.58
+DoS,0.8281,0.0731,0.1344,320.00,0.09
+Exploits,0.5556,0.0004,0.0008,18.00,0.00
 Fuzzers,0.9633,0.3526,0.5162,6862.00,0.37
 Generic,0.9032,0.0308,0.0595,248.00,0.03
+Reconnaissance,0.2811,0.0113,0.0217,338.00,0.04
+Shellcode,0.5439,0.0429,0.0795,114.00,0.08
 Worms,0.1000,0.0629,0.0772,100.00,0.63
 ============================================
 avg +/- std (final result in Table 3): 
-precision: 65.55% +/- 0.39
-recall: 14.88% +/- 0.14
-f1: 21.76% +/- 0.21 
-inspect_cnt: 2403.33 +/- 3153.33
-normalized inspect_cnt: 0.34 +/- 0.24
+precision: 57.60% +/- 0.34
+recall: 8.17% +/- 0.10
+f1: 12.85% +/- 0.15 
+inspect_cnt: 918.22 +/- 2104.11
+normalized inspect_cnt: 0.22 +/- 0.23
 ============================================
+family Analysis:	 families detected as drifting: Counter({'9': 57, '0': 2, '3': 1})
+family Backdoor:	 families detected as drifting: Counter({'3': 63, '5': 33, '2': 27, '1': 24, '4': 22, '9': 12, '7': 11, '0': 7, '8': 5})
+family DoS:	 families detected as drifting: Counter({'9': 265, '1': 25, '0': 9, '3': 8, '2': 6, '4': 4, '5': 2, '7': 1})
+family Exploits:	 families detected as drifting: Counter({'9': 10, '0': 8})
 family Fuzzers:	 families detected as drifting: Counter({'9': 6610, '0': 90, '3': 54, '1': 39, '2': 38, '4': 19, '7': 9, '5': 1, '6': 1, '8': 1})
 family Generic:	 families detected as drifting: Counter({'9': 224, '0': 14, '2': 10})
+family Reconnaissance:	 families detected as drifting: Counter({'9': 95, '3': 59, '2': 50, '4': 50, '1': 39, '7': 23, '0': 16, '8': 3, '5': 2, '6': 1})
+family Shellcode:	 families detected as drifting: Counter({'9': 62, '1': 12, '5': 12, '0': 10, '2': 8, '4': 6, '3': 4})
 family Worms:	 families detected as drifting: Counter({'2': 23, '4': 20, '1': 19, '5': 13, '3': 10, '9': 10, '0': 4, '6': 1})

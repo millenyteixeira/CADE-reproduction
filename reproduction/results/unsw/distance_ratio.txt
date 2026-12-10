@@ -1,0 +1,11 @@
+experiment                           ratio   median score   above T
+drebin_new_7                          10.6         185.62      100%
+bluehex_unswclean_Analysis             1.1           0.63        0%
+bluehex_unswclean_Backdoor             0.7           0.62       10%
+bluehex_unswclean_DoS                  1.0           0.35       17%
+bluehex_unswclean_Exploits             1.0           0.30        5%
+bluehex_unswclean_Fuzzers              0.6           0.60        7%
+bluehex_unswclean_Generic              4.4           3.28       48%
+bluehex_unswclean_Reconnaissance       0.7           0.04        3%
+bluehex_unswclean_Shellcode            0.9           0.12        0%
+bluehex_unswclean_Worms                2.9           4.43       59%
