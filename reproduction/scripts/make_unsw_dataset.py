@@ -191,6 +191,15 @@ output = f'data/{dataset_name}.npz'
 np.savez_compressed(output, X_train=X_train, y_train=y_train,
                     X_test=X_test, y_test=y_test)
 
+# Name of every column, in the same order as X (one-hot columns first, then
+# numeric). The explanation evaluation uses it to print feature names.
+if hasattr(encoder, 'get_feature_names_out'):   # newer scikit-learn
+    one_hot_names = list(encoder.get_feature_names_out(CATEGORICAL))
+else:                                           # scikit-learn 0.21 (Docker)
+    one_hot_names = list(encoder.get_feature_names(CATEGORICAL))
+with open(f'data/{dataset_name}_features.txt', 'w') as f:
+    f.write('\n'.join(one_hot_names + numeric) + '\n')
+
 print()
 print(f'Saved {output}')
 print(f'known classes: {KNOWN} -> labels 0..{len(KNOWN) - 1}')

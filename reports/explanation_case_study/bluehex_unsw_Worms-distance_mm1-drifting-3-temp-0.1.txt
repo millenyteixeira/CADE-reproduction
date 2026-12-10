@@ -1,0 +1,8 @@
+feature index,sample 3 important feature,original value,avg value in testing set(real family),avg value in training set(closest family),avg value in both train and test set(closest family),closest sample value
+133,service_dns,0.000000e+00,2.200000e-02,8.065000e-01,8.058000e-01,1.000000e+00
+147,state_FIN,1.000000e+00,5.760000e-01,1.287500e-01,1.282000e-01,0.000000e+00
+148,state_INT,0.000000e+00,3.780000e-01,8.647500e-01,8.660000e-01,1.000000e+00
+154,sbytes,9.965130e-05,4.110842e-03,3.126633e-04,2.650307e-04,3.594234e-05
+167,swin,1.000000e+00,5.950000e-01,1.295000e-01,1.288000e-01,0.000000e+00
+168,stcpb,8.538853e-01,2.941610e-01,6.772631e-02,6.766598e-02,0.000000e+00
+171,tcprtt,3.620272e-02,2.163056e-02,4.990777e-03,4.892339e-03,0.000000e+00
